@@ -6,9 +6,9 @@ export const metadata: Metadata = {
   description: 'SAP GUI style SOP Focus Studio, Blueprint Builder & Proof Vault',
   manifest: '/manifest.webmanifest',
   icons: {
-    icon: '/focus-logo.png?v=2',
-    shortcut: '/focus-logo.png?v=2',
-    apple: '/focus-logo.png?v=2',
+    icon: '/focus-logo.png?v=3',
+    shortcut: '/focus-logo.png?v=3',
+    apple: '/focus-logo.png?v=3',
   },
 };
 
