@@ -5,28 +5,23 @@ import * as XLSX from 'xlsx';
 import { createClient, type SupabaseClient, type User as SupabaseUser } from '@supabase/supabase-js';
 import {
   AlertTriangle,
-  Award,
   BarChart3,
   Check,
   CheckCircle2,
   ChevronDown,
   ChevronRight,
   ChevronUp,
-  Clock,
   Cloud,
   CloudOff,
   Copy,
   Database,
   Download,
-  Edit3,
   ExternalLink,
   Eye,
   EyeOff,
   FileAudio,
-  FileText,
   FileVideo,
   Film,
-  Flag,
   Folder,
   FolderOpen,
   Home,
@@ -44,21 +39,16 @@ import {
   Plus,
   RefreshCw,
   Rocket,
-  RotateCcw,
   Search,
-  ShieldCheck,
   Target,
   Timer,
   Trash2,
-  TrendingUp,
   Trophy,
   Upload,
   User,
   Wand2,
   Wrench,
   X,
-  XCircle,
-  Zap,
 } from 'lucide-react';
 
 // ============================================================================
@@ -67,6 +57,7 @@ import {
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
 const SUPABASE_ANON_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? '';
+const FOCUS_LOGO_SRC = '/focus-logo.png?v=3';
 
 let cachedSupabase: SupabaseClient | null = null;
 function getSupabaseClient(): SupabaseClient | null {
@@ -953,7 +944,7 @@ function compressImageToDataUrl(file: File): Promise<string | undefined> {
 }
 
 // ============================================================================
-// MAIN APPLICATION COMPONENT — FOCUS (SAP GUI + SUPABASE CLOUD EDITION)
+// MAIN APPLICATION COMPONENT — FOCUS (SAP GUI + SUPABASE CLOUD + OFFICIAL LOGO)
 // ============================================================================
 
 export default function FocusSapWorkspaceApp() {
@@ -1175,7 +1166,6 @@ export default function FocusSapWorkspaceApp() {
           new Date().toLocaleTimeString('en-IN', { hour: '2-digit', minute: '2-digit' })
         );
       } else {
-        // First time cloud login: migrate local data up to Supabase
         setData(localData);
         setSelectedBlueprintId(localData.blueprints[0]?.id ?? DEFAULT_BLUEPRINTS[0].id);
         await syncWorkspaceToCloud(user.id, localData);
@@ -1187,7 +1177,6 @@ export default function FocusSapWorkspaceApp() {
     [loadLocalCache, showToast, syncWorkspaceToCloud]
   );
 
-  // Check initial auth session on mount
   useEffect(() => {
     const sb = getSupabaseClient();
     const local = loadLocalCache();
@@ -1231,7 +1220,6 @@ export default function FocusSapWorkspaceApp() {
     };
   }, [fetchCloudWorkspace, loadLocalCache]);
 
-  // Save to LocalStorage instantly + Debounced Cloud Auto-Sync to Supabase
   useEffect(() => {
     if (!isHydrated) return;
     try {
@@ -2332,7 +2320,7 @@ export default function FocusSapWorkspaceApp() {
   };
 
   // ============================================================================
-  // MASTER SAP T-CODE ROUTER (EVERY SMALL FORM & REPORT DIRECTLY ACCESSIBLE)
+  // MASTER SAP T-CODE ROUTER
   // ============================================================================
 
   const executeTCode = (rawCode: string) => {
@@ -2459,7 +2447,6 @@ export default function FocusSapWorkspaceApp() {
     }
   };
 
-  // Filtered Sidebar Tree for quick search
   const filteredSidebarGroups = useMemo(() => {
     const q = sidebarSearch.trim().toLowerCase();
     if (!q) return SIDEBAR_TREE;
@@ -2474,10 +2461,7 @@ export default function FocusSapWorkspaceApp() {
     })).filter((g) => g.items.length > 0);
   }, [sidebarSearch]);
 
-  const allTCodes = useMemo(
-    () => SIDEBAR_TREE.flatMap((g) => g.items),
-    []
-  );
+  const allTCodes = useMemo(() => SIDEBAR_TREE.flatMap((g) => g.items), []);
 
   // ============================================================================
   // SHARED SAP SIGNATURE STYLES
@@ -2553,20 +2537,29 @@ export default function FocusSapWorkspaceApp() {
   `;
 
   // ============================================================================
-  // VIEW A: AUTH CHECK LOADING SCREEN
+  // VIEW A: LOADING SCREEN WITH OFFICIAL FOCUS LOGO
   // ============================================================================
   if (authChecking) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-[#DCE8F4] text-[#111827] font-sans">
         <style>{sapGlobalCss}</style>
         <div className="w-full max-w-sm border border-[#7E9AB7] bg-[#EFF5FB] shadow-xl">
-          <div className="sap-titlebar px-4 py-2 font-bold italic text-sm">
-            FOCUS — SAP GUI Initializing
+          <div className="sap-titlebar px-4 py-2 font-bold italic text-sm flex items-center gap-2">
+            <img
+              src={FOCUS_LOGO_SRC}
+              alt="FOCUS"
+              className="h-5 w-5 rounded-xs border border-[#5380AE] object-cover"
+            />
+            <span>FOCUS — SAP GUI Initializing</span>
           </div>
           <div className="p-6 text-center space-y-3">
-            <Zap className="mx-auto h-9 w-9 text-[#1C5FA6] animate-pulse" />
+            <img
+              src={FOCUS_LOGO_SRC}
+              alt="FOCUS Logo"
+              className="mx-auto h-16 w-16 rounded border border-[#7E9AB7] object-cover shadow-sm animate-pulse"
+            />
             <p className="text-xs font-bold text-[#1F344A]">
-              Connecting to FOCUS Workspace & Cloud Session...
+              Connecting to FOCUS Workspace &amp; Cloud Session...
             </p>
           </div>
         </div>
@@ -2575,7 +2568,7 @@ export default function FocusSapWorkspaceApp() {
   }
 
   // ============================================================================
-  // VIEW B: AUTHENTIC SAP GUI LOGON SCREEN (SUPABASE AUTH)
+  // VIEW B: SAP GUI LOGON SCREEN WITH OFFICIAL FOCUS LOGO
   // ============================================================================
   if (!supabaseUser && !offlineMode) {
     const supabaseConfigured = Boolean(SUPABASE_URL && SUPABASE_ANON_KEY);
@@ -2586,9 +2579,11 @@ export default function FocusSapWorkspaceApp() {
         {/* Top SAP Logon System Header */}
         <div className="sap-titlebar px-4 py-2 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <div className="flex h-6 w-6 items-center justify-center border border-[#5380AE] bg-white">
-              <Zap className="h-4 w-4 text-[#1C5FA6]" />
-            </div>
+            <img
+              src={FOCUS_LOGO_SRC}
+              alt="FOCUS"
+              className="h-7 w-7 rounded-xs border border-[#5380AE] bg-white object-cover shadow-xs"
+            />
             <span className="text-base font-bold italic text-[#0D1B2A]">
               FOCUS — SAP Logon 800
             </span>
@@ -2641,7 +2636,7 @@ export default function FocusSapWorkspaceApp() {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-12 bg-[#F5F9FD]">
-              {/* Left Column: Authentic SAP Logon Fields */}
+              {/* Left Column: SAP Logon Fields */}
               <form
                 onSubmit={handleSapLogonSubmit}
                 className="md:col-span-7 p-5 space-y-3 border-b md:border-b-0 md:border-r border-[#B6C8DA]"
@@ -2741,19 +2736,21 @@ export default function FocusSapWorkspaceApp() {
                 </div>
               </form>
 
-              {/* Right Column: SAP System Information Box */}
+              {/* Right Column: Official FOCUS Logo & System Info */}
               <div className="md:col-span-5 p-5 bg-gradient-to-b from-[#E8F2FC] to-[#DCE8F4] flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center gap-2 mb-3">
-                    <div className="flex h-10 w-10 items-center justify-center border border-[#5380AE] bg-white shadow-xs">
-                      <img src="/focus-logo.png" alt="FOCUS Logo" className="h-10 w-10 rounded-sm object-cover" />
-                    </div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <img
+                      src={FOCUS_LOGO_SRC}
+                      alt="FOCUS Official Logo"
+                      className="h-14 w-14 rounded-xs border border-[#5380AE] bg-white object-cover shadow-xs"
+                    />
                     <div>
                       <h1 className="text-xl font-extrabold italic text-[#0B2E52] leading-none">
                         FOCUS
                       </h1>
-                      <p className="text-[11px] font-semibold text-[#3C556E]">
-                        SOP Execution & Proof Vault
+                      <p className="text-[11px] font-semibold text-[#3C556E] mt-1">
+                        SOP Execution &amp; Proof Vault
                       </p>
                     </div>
                   </div>
@@ -2761,15 +2758,15 @@ export default function FocusSapWorkspaceApp() {
                     <p className="font-bold text-[#0B4A7D]">System Capabilities:</p>
                     <p>• 7-Window YouTube Video SOP Blueprint</p>
                     <p>• Custom SOP Blueprint Builder (ZB01)</p>
-                    <p>• T-Code Navigation for Every Form & Report</p>
-                    <p>• Real-Time Focus Score & Time Milestones</p>
+                    <p>• T-Code Navigation for Every Form &amp; Report</p>
+                    <p>• Real-Time Focus Score &amp; Time Milestones</p>
                     <p>• Auto Cloud Sync via Supabase PostgreSQL</p>
                   </div>
                 </div>
 
                 <div className="mt-4 border border-[#9CB2C9] bg-white/80 p-2 text-[10px] text-[#435D78]">
                   <strong>First time?</strong> Click <strong>New User</strong> tab above to register
-                  your email & password on Supabase, or click <strong>Offline Mode</strong> for
+                  your email &amp; password on Supabase, or click <strong>Offline Mode</strong> for
                   local testing.
                 </div>
               </div>
@@ -2786,7 +2783,7 @@ export default function FocusSapWorkspaceApp() {
   }
 
   // ============================================================================
-  // VIEW C: MAIN FOCUS WORKSPACE (COMPACT HEADER + LEFT SAP EASY ACCESS SIDEBAR)
+  // VIEW C: MAIN FOCUS WORKSPACE (OFFICIAL LOGO IN TOP HEADER + SIDEBAR)
   // ============================================================================
   return (
     <div className="h-screen flex flex-col bg-[#E4EEF7] text-[#111827] selection:bg-[#9EE0F5] selection:text-[#000000] font-sans overflow-hidden">
@@ -2797,9 +2794,11 @@ export default function FocusSapWorkspaceApp() {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-[#1C324A]/45 backdrop-blur-[2px] p-4">
           <div className="animate-pop w-full max-w-md border border-[#6E8DAB] bg-[#EDF4FA] shadow-2xl">
             <div className="sap-titlebar px-4 py-1.5 flex items-center gap-2">
-              <span className="flex h-5 w-5 items-center justify-center rounded-full bg-[#2E8B57] text-white">
-                <Check className="h-3.5 w-3.5 stroke-[3]" />
-              </span>
+              <img
+                src={FOCUS_LOGO_SRC}
+                alt="FOCUS"
+                className="h-5 w-5 rounded-xs border border-[#5380AE] object-cover"
+              />
               <span className="font-bold italic text-sm">FOCUS — Launching Window 1...</span>
             </div>
             <div className="p-5 text-center bg-gradient-to-b from-[#FFFFFF] to-[#E4EEF7]">
@@ -2866,7 +2865,7 @@ export default function FocusSapWorkspaceApp() {
               </div>
               <h2 className="text-lg font-bold text-[#111827]">{completedCelebration.run.title}</h2>
               <p className="text-xs text-[#17632E] font-bold mt-0.5">
-                All {completedCelebration.run.steps.length} Windows Completed & Synced!
+                All {completedCelebration.run.steps.length} Windows Completed &amp; Synced!
               </p>
               <div className="mt-4 grid grid-cols-2 gap-2 text-left text-xs">
                 <div className="border border-[#9CB2C9] bg-white p-2.5">
@@ -2910,10 +2909,9 @@ export default function FocusSapWorkspaceApp() {
       )}
 
       {/* ====================================================================
-          COMPACT 2-ROW TOP HEADER (TABS SHIFTED INTO HEADING FOR MAX WORK SPACE)
+          COMPACT 2-ROW TOP HEADER WITH OFFICIAL FOCUS LOGO
       ==================================================================== */}
       <header className="shrink-0 z-30 shadow-xs">
-        {/* ROW 1: Compact FOCUS Title + Main Tabs Right Inside Heading + Cloud & Logoff */}
         <div className="sap-titlebar px-2.5 py-1 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <button
@@ -2931,7 +2929,11 @@ export default function FocusSapWorkspaceApp() {
               onClick={() => executeTCode('SMEN')}
               className="flex items-center gap-1.5 cursor-pointer pr-2 border-r border-[#8FA7C0]"
             >
-              <img src="/focus-logo.png" alt="FOCUS" className="h-6 w-6 rounded-sm object-cover border border-[#8FA7C0]" />
+              <img
+                src={FOCUS_LOGO_SRC}
+                alt="FOCUS"
+                className="h-6 w-6 rounded-xs border border-[#5380AE] bg-white object-cover shadow-xs"
+              />
               <span className="text-sm sm:text-base font-extrabold italic tracking-tight text-[#0D1B2A]">
                 FOCUS
               </span>
@@ -3127,16 +3129,14 @@ export default function FocusSapWorkspaceApp() {
           BODY SPLIT: LEFT SAP EASY ACCESS SIDEBAR + RIGHT MAIN WORK WINDOW
       ==================================================================== */}
       <div className="flex-1 flex min-h-0 overflow-hidden">
-        {/* LEFT SAP EASY ACCESS PATH & T-CODE SIDEBAR */}
         {sidebarOpen && (
           <aside className="w-64 lg:w-72 shrink-0 border-r border-[#8FA7C0] bg-[#EFF5FB] flex flex-col overflow-hidden">
             <div className="sap-panel-header px-2.5 py-1.5 flex items-center justify-between">
               <span className="text-[11px] font-bold text-[#111827]">
-                SAP Easy Access — Paths & T-Codes
+                SAP Easy Access — Paths &amp; T-Codes
               </span>
             </div>
 
-            {/* Sidebar Filter Box */}
             <div className="p-2 border-b border-[#B6C8DA] bg-[#E8F1F9]">
               <div className="relative">
                 <Search className="absolute left-2 top-1/2 -translate-y-1/2 h-3 w-3 text-[#526B84]" />
@@ -3150,7 +3150,6 @@ export default function FocusSapWorkspaceApp() {
               </div>
             </div>
 
-            {/* Expandable SAP Tree Menu */}
             <div className="flex-1 overflow-y-auto p-1.5 space-y-1 bg-white">
               {filteredSidebarGroups.map((grp) => {
                 const isOpen = sidebarSearch.trim().length > 0 || expandedGroups[grp.id];
@@ -3207,7 +3206,6 @@ export default function FocusSapWorkspaceApp() {
               })}
             </div>
 
-            {/* Logged-in User Footer inside Sidebar */}
             <div className="border-t border-[#9CB2C9] bg-[#E8F1F9] px-2.5 py-1.5 text-[10px] text-[#2E4A66]">
               <div className="font-bold truncate">
                 User: {supabaseUser?.email ?? 'Local Offline User'}
@@ -3219,14 +3217,11 @@ export default function FocusSapWorkspaceApp() {
           </aside>
         )}
 
-        {/* RIGHT SCROLLABLE WORK AREA (MAXIMUM HEIGHT AVAILABLE) */}
+        {/* RIGHT SCROLLABLE WORK AREA */}
         <main className="flex-1 overflow-y-auto p-3 sm:p-4 pb-10">
-          {/* ==============================================================
-              SCREEN 1: FOCUS EASY ACCESS HOME (T-CODE: SMEN)
-          ============================================================== */}
+          {/* SCREEN 1: FOCUS EASY ACCESS HOME (SMEN) */}
           {activeScreen === 'home' && (
             <div className="animate-fade-up space-y-4 max-w-6xl mx-auto">
-              {/* Welcome & Quick KPI Strip */}
               <div className="border border-[#8FA7C0] bg-white">
                 <div className="sap-panel-header px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
                   <span className="text-xs font-bold text-[#111827]">
@@ -3280,7 +3275,6 @@ export default function FocusSapWorkspaceApp() {
                 </div>
               </div>
 
-              {/* Quick Launch Blueprints Table */}
               <div className="border border-[#8FA7C0] bg-[#ECF3FA]">
                 <div className="sap-panel-header px-3 py-1.5 flex items-center justify-between">
                   <span className="text-xs font-bold text-[#111827]">
@@ -3334,7 +3328,6 @@ export default function FocusSapWorkspaceApp() {
                 </div>
               </div>
 
-              {/* Active / Pending Tasks Quick Resume */}
               {data.runs.length > 0 && (
                 <div className="border border-[#8FA7C0] bg-[#ECF3FA]">
                   <div className="sap-panel-header px-3 py-1.5 flex items-center justify-between">
@@ -3392,9 +3385,7 @@ export default function FocusSapWorkspaceApp() {
             </div>
           )}
 
-          {/* ==============================================================
-              SCREEN 2: FOCUS STUDIO (T-CODE: ZF02) — MAX VERTICAL SPACE
-          ============================================================== */}
+          {/* SCREEN 2: FOCUS STUDIO (ZF02) */}
           {activeScreen === 'focus' && (
             <div className="animate-fade-up space-y-3 max-w-6xl mx-auto">
               {!activeRun ? (
@@ -3422,7 +3413,6 @@ export default function FocusSapWorkspaceApp() {
                 </div>
               ) : (
                 <>
-                  {/* COMPACT SINGLE-LINE TASK CONTROL + PROGRESS BAR */}
                   <div className="border border-[#8FA7C0] bg-white px-3 py-2 space-y-2">
                     <div className="flex flex-wrap items-center justify-between gap-2">
                       <div className="flex flex-wrap items-center gap-2 min-w-0">
@@ -3498,7 +3488,6 @@ export default function FocusSapWorkspaceApp() {
                       </div>
                     </div>
 
-                    {/* Slim Animated Progress Bar */}
                     <div className="flex items-center gap-2">
                       <div className="relative h-2.5 flex-1 overflow-hidden border border-[#7F9AB5] bg-[#EDF4FA]">
                         <div
@@ -3514,10 +3503,8 @@ export default function FocusSapWorkspaceApp() {
                     </div>
                   </div>
 
-                  {/* ACTIVE STEP EXECUTION WINDOW + ROADMAP */}
                   {activeRun.status === 'in_progress' && currentStep ? (
                     <div className={`grid grid-cols-1 ${strictFocus ? '' : 'lg:grid-cols-12'} gap-3`}>
-                      {/* ACTIVE STEP FORM */}
                       <div
                         className={`${
                           strictFocus ? 'max-w-4xl mx-auto w-full' : 'lg:col-span-9'
@@ -3539,7 +3526,6 @@ export default function FocusSapWorkspaceApp() {
                         </div>
 
                         <div className="p-3 space-y-3 bg-[#F5F9FD]">
-                          {/* CLICKABLE TOOLS STRIP */}
                           {currentStep.tools.length > 0 && (
                             <div className="border border-[#9CB2C9] bg-[#E8F1F9] px-2.5 py-2 flex flex-wrap items-center gap-1.5">
                               <span className="text-[11px] font-bold text-[#0B4A7D] mr-1">
@@ -3560,7 +3546,6 @@ export default function FocusSapWorkspaceApp() {
                             </div>
                           )}
 
-                          {/* COMPACT STANDARD WORK POINTS CHECKLIST */}
                           {currentStep.workPoints.length > 0 && (
                             <div className="border border-[#9CB2C9] bg-white">
                               <div className="sap-table-head px-2.5 py-1 border-b border-[#9CB2C9] flex items-center justify-between text-[11px]">
@@ -3605,7 +3590,6 @@ export default function FocusSapWorkspaceApp() {
                             </div>
                           )}
 
-                          {/* DYNAMIC INPUT FIELDS FORM */}
                           <form onSubmit={handleCompleteCurrentStep} className="space-y-2.5">
                             {currentStep.fields.map((field) => {
                               const val = draftValues[field.id] ?? {};
@@ -3947,7 +3931,6 @@ export default function FocusSapWorkspaceApp() {
                         </div>
                       </div>
 
-                      {/* COMPACT RIGHT STEP ROADMAP */}
                       {!strictFocus && (
                         <div className="lg:col-span-3 border border-[#8FA7C0] bg-[#ECF3FA] h-fit">
                           <div className="sap-panel-header px-2.5 py-1.5 flex items-center gap-1.5">
@@ -4016,12 +3999,9 @@ export default function FocusSapWorkspaceApp() {
             </div>
           )}
 
-          {/* ==============================================================
-              SCREEN 3: BLUEPRINT BUILDER STUDIO (T-CODE: ZB01 / ZB02 / ZB04)
-          ============================================================== */}
+          {/* SCREEN 3: BLUEPRINT BUILDER STUDIO (ZB01 / ZB02 / ZB04) */}
           {activeScreen === 'builder' && (
             <div className="animate-fade-up grid grid-cols-1 lg:grid-cols-12 gap-3 max-w-6xl mx-auto">
-              {/* Left: Blueprints List */}
               <div className="lg:col-span-4 border border-[#8FA7C0] bg-[#ECF3FA] h-fit">
                 <div className="sap-panel-header px-3 py-1.5 flex items-center justify-between">
                   <span className="text-xs font-bold">SOP Blueprints (ZB01)</span>
@@ -4131,7 +4111,6 @@ export default function FocusSapWorkspaceApp() {
                 </div>
               </div>
 
-              {/* Right: Selected Blueprint Editor */}
               <div className="lg:col-span-8 border border-[#8FA7C0] bg-[#ECF3FA]">
                 {selectedBlueprint && (
                   <>
@@ -4205,7 +4184,6 @@ export default function FocusSapWorkspaceApp() {
                             className="w-full border border-[#829CB6] bg-white px-2 py-1 text-xs"
                           />
 
-                          {/* Tools Section */}
                           <div className="border border-[#9CB2C9] bg-white p-2.5 space-y-2">
                             <div className="text-[11px] font-bold text-[#0B4A7D]">
                               Clickable Tools (Opens in New Window)
@@ -4273,7 +4251,6 @@ export default function FocusSapWorkspaceApp() {
                             </div>
                           </div>
 
-                          {/* Fields Builder */}
                           <div className="border border-[#9CB2C9] bg-white p-2.5 space-y-2">
                             <div className="text-[11px] font-bold text-[#0B4A7D]">
                               Window Fields (Char/Word Limits, Uploads, Required *)
@@ -4397,7 +4374,6 @@ export default function FocusSapWorkspaceApp() {
                         </form>
                       )}
 
-                      {/* Windows List */}
                       <div className="divide-y divide-[#C8D8E8] border border-[#9CB2C9]">
                         {selectedBlueprint.steps.map((step, idx) => (
                           <div
@@ -4453,9 +4429,7 @@ export default function FocusSapWorkspaceApp() {
             </div>
           )}
 
-          {/* ==============================================================
-              SCREEN 4: REPORTS & FOCUS ANALYTICS (T-CODES: ZR01 - ZR05)
-          ============================================================== */}
+          {/* SCREEN 4: REPORTS & FOCUS ANALYTICS (ZR01 - ZR05) */}
           {activeScreen === 'reports' && (
             <div className="animate-fade-up space-y-3 max-w-6xl mx-auto">
               <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
@@ -4504,7 +4478,7 @@ export default function FocusSapWorkspaceApp() {
 
               <div className="border border-[#8FA7C0] bg-[#ECF3FA]">
                 <div className="sap-panel-header px-3 py-1.5 flex flex-wrap items-center justify-between gap-2">
-                  <span className="text-xs font-bold">Task Status & Focus Report</span>
+                  <span className="text-xs font-bold">Task Status &amp; Focus Report</span>
                   <div className="flex flex-wrap gap-1">
                     {(
                       [
@@ -4540,7 +4514,7 @@ export default function FocusSapWorkspaceApp() {
                       <thead>
                         <tr className="sap-table-head border-b border-[#8FA7C0] text-left font-bold">
                           <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Status</th>
-                          <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Task & Category</th>
+                          <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Task &amp; Category</th>
                           <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Progress</th>
                           <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Milestone</th>
                           <th className="border-r border-[#C3D4E4] px-2.5 py-1.5">Spent</th>
@@ -4651,9 +4625,7 @@ export default function FocusSapWorkspaceApp() {
             </div>
           )}
 
-          {/* ==============================================================
-              SCREEN 5: WORK VAULT MATRIX (T-CODE: ZV01 / ZV02 / ZV03)
-          ============================================================== */}
+          {/* SCREEN 5: WORK VAULT MATRIX (ZV01 / ZV02 / ZV03) */}
           {activeScreen === 'vault' && (
             <div className="animate-fade-up space-y-3 max-w-full">
               <div className="border border-[#8FA7C0] bg-[#ECF3FA]">
@@ -4795,9 +4767,7 @@ export default function FocusSapWorkspaceApp() {
         </main>
       </div>
 
-      {/* ====================================================================
-          SLIM CLASSIC SAP STATUS BAR
-      ==================================================================== */}
+      {/* SLIM CLASSIC SAP STATUS BAR */}
       <footer className="shrink-0 border-t border-[#8FA7C0] bg-[#DCE8F4] px-3 py-1 flex items-center justify-between gap-2 text-[11px]">
         <div className="flex items-center gap-2 truncate">
           <span
@@ -4824,15 +4794,13 @@ export default function FocusSapWorkspaceApp() {
         </div>
       </footer>
 
-      {/* ====================================================================
-          MODALS (CREATE TASK ZF01, VAULT VIEWER, LEAVE TASK, EDIT MILESTONE)
-      ==================================================================== */}
+      {/* MODALS */}
       {showNewRunModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-[#1C324A]/45 backdrop-blur-[2px] p-4">
           <div className="animate-pop w-full max-w-lg border border-[#728FAA] bg-[#ECF3FA] shadow-2xl">
             <div className="sap-titlebar px-4 py-2 flex items-center justify-between">
               <span className="font-bold italic text-sm">
-                ZF01 — Start Blueprint & Set Time Milestone
+                ZF01 — Start Blueprint &amp; Set Time Milestone
               </span>
               <button onClick={() => setShowNewRunModal(false)} className="sap-btn p-0.5 cursor-pointer">
                 <X className="h-3.5 w-3.5" />
@@ -4921,7 +4889,7 @@ export default function FocusSapWorkspaceApp() {
                   onClick={() => handleCreateRun('start_now')}
                   className="sap-btn-green flex-1 py-2 text-xs font-extrabold cursor-pointer"
                 >
-                  Execute & Launch Window 1
+                  Execute &amp; Launch Window 1
                 </button>
                 <button
                   onClick={() => handleCreateRun('save_pending')}
