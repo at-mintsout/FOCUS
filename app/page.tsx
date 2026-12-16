@@ -2746,7 +2746,7 @@ export default function FocusSapWorkspaceApp() {
                 <div>
                   <div className="flex items-center gap-2 mb-3">
                     <div className="flex h-10 w-10 items-center justify-center border border-[#5380AE] bg-white shadow-xs">
-                      <Zap className="h-6 w-6 text-[#1C5FA6]" />
+                      <img src="/focus-logo.png" alt="FOCUS Logo" className="h-10 w-10 rounded-sm object-cover" />
                     </div>
                     <div>
                       <h1 className="text-xl font-extrabold italic text-[#0B2E52] leading-none">
@@ -2931,7 +2931,7 @@ export default function FocusSapWorkspaceApp() {
               onClick={() => executeTCode('SMEN')}
               className="flex items-center gap-1.5 cursor-pointer pr-2 border-r border-[#8FA7C0]"
             >
-              <Zap className="h-4 w-4 text-[#0B4A7D]" />
+              <img src="/focus-logo.png" alt="FOCUS" className="h-6 w-6 rounded-sm object-cover border border-[#8FA7C0]" />
               <span className="text-sm sm:text-base font-extrabold italic tracking-tight text-[#0D1B2A]">
                 FOCUS
               </span>
