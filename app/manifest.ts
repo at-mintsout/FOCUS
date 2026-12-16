@@ -12,13 +12,13 @@ export default function manifest(): MetadataRoute.Manifest {
     orientation: 'any',
     icons: [
       {
-        src: '/focus-logo.png',
+        src: '/focus-logo.png?v=2',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'any',
       },
       {
-        src: '/focus-logo.png',
+        src: '/focus-logo.png?v=2',
         sizes: '512x512',
         type: 'image/png',
         purpose: 'maskable',
